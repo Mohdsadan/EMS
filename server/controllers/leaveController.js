@@ -7,7 +7,7 @@ import LeaveApplication from "../models/LeaveApplication.js";
 export const createLeave = async (req, res)=>{
     try {
         const session = req.session;
-        const employee = Employee.findOne({userId: session.userId})
+        const employee = await Employee.findOne({userId: session.userId})
         if(!employee) return res.status(404).json({error: "Employee not found"})
 
         if(employee.isDeleted){
@@ -59,13 +59,13 @@ export const getLeaves = async (req, res) =>{
         if(isAdmin){
             const status = req.query.status;
             const where = status ? {status} : {};
-            const leaves = await LeaveApplication.find(where).populate("employeeId").sort({cratedAt : -1});
-            const data = leaves.map((l) =>{
+            const leaves = await LeaveApplication.find(where).populate("employeeId").sort({createdAt: -1}).lean();
+            const data = leaves.map((obj) =>{
                 return {
                     ...obj,
                     id: obj._id.toString(),
-                    employee : obj.employeeId,
-                    employeeId: obj.employeeId?._id.toSring(),
+                    employee: obj.employeeId,
+                    employeeId: obj.employeeId?._id?.toString(),
                 }
             })
             return res.json({data})

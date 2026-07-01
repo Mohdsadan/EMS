@@ -1,5 +1,7 @@
 import { Loader2, Plus, X } from "lucide-react";
 import React, { useState } from "react";
+import api from "../../api/axios";
+import toast from "react-hot-toast";
 
 const GeneratePayslipForm = ({ employee, onSuccess }) => {
   const [isopen, setIsOpen] = useState(false);
@@ -17,6 +19,18 @@ const GeneratePayslipForm = ({ employee, onSuccess }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setLoading(true)
+    const formData = new FormData(e.currentTarget)
+    const data = Object.fromEntries(formData.entries())
+    try {
+      await api.post("/payslips", data)
+      setIsOpen(false)
+      onSuccess()
+    } catch (error) {
+      toast.error(error.response?.data?.error || error.message)
+    }finally{
+      setLoading(false)
+    }
   };
   return (
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
@@ -53,7 +67,7 @@ const GeneratePayslipForm = ({ employee, onSuccess }) => {
               <label className="block text-sm font-medium text-slate-700 mb-2">
                 Month
               </label>
-              <select name="month">
+              <select name="month" type="number">
                 {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
                   <option value={m} key={m}>
                     {m}
@@ -109,7 +123,7 @@ const GeneratePayslipForm = ({ employee, onSuccess }) => {
             <button className="btn-secondary" type="button" onClick={() => setIsOpen(false)}>
                 Cancle
             </button>
-            <button disabled={loading} className="btn-primary flex items-center" type="submit" onClick={() => setIsOpen(false)}>
+            <button disabled={loading} className="btn-primary flex items-center" type="submit">
                 {loading && <Loader2 className="w-4 h-4 mr-2 animate-spin"/>}
                 Generate
             </button>

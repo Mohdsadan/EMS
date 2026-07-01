@@ -3,6 +3,7 @@ import { dummyEmployeeData, DEPARTMENTS } from "../assets/assets";
 import { Plus, Search, X } from "lucide-react";
 import EmployeeCard from "../components/EmployeeCard";
 import EmployeeForm from "../components/EmployeeForm";
+import api from "../api/axios";
 
 const Employee = () => {
   const [employee, setEmployee] = useState([]);
@@ -13,15 +14,15 @@ const Employee = () => {
   const [showCreateModel, setShowCreateModel] = useState(false);
 
   const fetchEmployees = useCallback(async () => {
-    setLoading(true);
-    setEmployee(
-      dummyEmployeeData.filter((emp) =>
-        selectedDept ? emp.department === selectedDept : emp,
-      ),
-    );
-    setTimeout(() => {
-      setLoading(false);
-    }, 1000);
+    try {
+      const url = selectedDept ? `/employees?department=${selectedDept}` : "/employees"
+      const res = await api.get(url)
+      setEmployee(res.data)
+    } catch (error) {
+      console.error("Failed to fetch employee")
+    }finally{
+      setLoading(false)
+    }
   }, [selectedDept]);
 
   useEffect(() => {

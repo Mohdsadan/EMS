@@ -10,7 +10,7 @@ export const getEmployees = async (req, res) =>{
         const where = {}
         if(department) where.department = department;
 
-        const employee = (await Employee.find(where)).toSorted({createdAt: -1}).populate("userId", "email role").lean()
+        const employee = await Employee.find(where).sort({createdAt: -1}).populate("userId", "email role").lean()
 
         const result = employee.map((emp) => ({
             ...emp,
@@ -77,7 +77,7 @@ export const updateEmployee = async (req, res) =>{
         const employee = await Employee.findById(id);
         if(!employee) return res.status(404).json({error : "Employee not found"})
 
-        await Employee.findById(id, {
+        await Employee.findByIdAndUpdate(id, {
             firstName,
             lastName,
             email,
@@ -116,7 +116,7 @@ export const deleteEmployee = async (req, res) =>{
         const employee = await Employee.findById(id);
         if(!employee) return res.status(404).json({error: "Employee not found"})
         
-        employee.isDelete = true;
+        employee.isDeleted = true;
         employee.employmentStatus = "INACTIVE"
         await employee.save()
         return res.json({success: true})

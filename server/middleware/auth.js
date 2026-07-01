@@ -1,28 +1,39 @@
-import jwt from "jsonwebtoken"
+import jwt from "jsonwebtoken";
 
+export const protect = (req, res, next) => {
+    try {
+        const authHeader = req.headers.authorization;
 
-export const protect = (req,res,next) =>{
-    try{
-        const authHeader = req.headers.authorization
-        if(!authHeader || !authHeader.startsWith("bearer ")){
-            return res.status(401).json({error: "Unauthorized"})
+        if (!authHeader) {
+            return res.status(401).json({ error: "Authorization header missing" });
         }
-        const token = authHeader.split(" ")[1];
-        const session = jwt.verify(token, process.env.JWT_SECRET)
 
-        if(!session){
-            return res.status(401).json({error: "Unauthorized"})
+        const [scheme, token] = authHeader.split(" ");
+
+        if (scheme !== "Bearer" || !token) {
+            return res.status(401).json({ error: "Invalid authorization format" });
         }
-        req.session = session
-        next()
-    }catch(error){
-        return res.status(401).json({error: "Unauthorized"})
-    }
-}
 
-export const protectAdmin = (req, res, next) =>{
-    if(req?.session?.role !== 'ADMIN'){
-        return res.status(403).json({error: "admin access required"})
+        const session = jwt.verify(token, process.env.JWT_SECRET);
+
+        req.session = session;
+
+        next();
+    } catch (error) {
+        console.log("JWT Error:", error.message);
+
+        return res.status(401).json({
+            error: error.message,
+        });
     }
-    next()
-}
+};
+
+export const protectAdmin = (req, res, next) => {
+    if (req.session?.role !== "ADMIN") {
+        return res.status(403).json({
+            error: "Admin access required",
+        });
+    }
+
+    next();
+};
